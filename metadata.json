@@ -1,0 +1,6 @@
+{
+  "name": "Isoguard Advies & Offerte App",
+  "description": "Een professionele tool voor het berekenen van isolatie-investeringen en subsidies.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
