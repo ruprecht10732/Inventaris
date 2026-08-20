@@ -367,7 +367,7 @@ export default function IsoguardApp() {
 
   if (printMode) {
     return (
-      <div className="min-h-screen bg-white p-8 md:p-12 lg:p-20 font-sans max-w-4xl mx-auto">
+      <div className="min-h-screen bg-white p-4 sm:p-8 md:p-12 lg:p-20 font-sans max-w-4xl mx-auto">
         <div className="flex justify-between items-start mb-12 border-b border-black/10 pb-8 print:border-b-2 print:border-black">
           <div>
             <span className="text-4xl font-bold tracking-tighter uppercase" style={{fontFamily: 'Georgia, serif'}}>Isoguard.</span>
@@ -397,75 +397,77 @@ export default function IsoguardApp() {
 
         <div className="mb-12">
           <span className="font-bold uppercase tracking-widest text-[10px] opacity-50 mb-4 block">Overzicht van werkzaamheden</span>
-          <table className="w-full text-left font-mono text-sm border-collapse">
-            <thead>
-              <tr className="border-b border-black/10">
-                <th className="py-3 font-normal opacity-60">Omschrijving</th>
-                <th className="py-3 font-normal opacity-60">Oppervlakte</th>
-                <th className="py-3 font-normal opacity-60 text-right">Investering</th>
-              </tr>
-            </thead>
-            <tbody>
-              {Object.entries(selections).filter(([_, data]) => data.selected).map(([key, data]) => {
-                const opt = INSULATION_OPTIONS[key as InsulationType];
-                const mat = opt.materials.find(m => m.id === data.materialId) || opt.materials[0];
-                const m2 = parseInt(data.m2 || '0');
-                let cost = m2 * mat.pricePerM2;
-                let usedStartTarief = false;
-                if (mat.startTarief > 0 && m2 < mat.minM2ForStartTarief && mat.startTarief > cost) {
-                  cost = mat.startTarief;
-                  usedStartTarief = true;
-                }
-                return (
-                  <tr key={key} className="border-b border-black/5">
-                    <td className="py-4">
-                      <div className="flex flex-col gap-1">
-                        <span className="font-bold">{opt.name}</span>
-                        <span className="font-serif text-[11px] opacity-70 italic">{mat.name} {usedStartTarief ? '(Starttarief toegepast)' : ''}</span>
-                      </div>
-                    </td>
-                    <td className="py-4">{m2} m²</td>
-                    <td className="py-4 text-right">€ {cost.toLocaleString('nl-NL', { minimumFractionDigits: 2 })}</td>
-                  </tr>
-                );
-              })}
-              
-              {selectedExtras.map(extraId => {
-                const extra = MEERWERK_OPTIONS.find(e => e.id === extraId);
-                if (!extra) return null;
-                const m2 = parseInt(extraM2[extraId] || '0');
-                let cost = extra.price;
-                let usedStartTarief = false;
-                if (extra.type === 'per_m2') {
-                  cost = m2 * extra.price;
-                  if (extra.minStartTarief && extra.minM2 && m2 < extra.minM2 && extra.minStartTarief > cost) {
-                    cost = extra.minStartTarief;
+          <div className="overflow-x-auto pb-4">
+            <table className="w-full text-left font-mono text-sm border-collapse min-w-[500px]">
+              <thead>
+                <tr className="border-b border-black/10">
+                  <th className="py-3 font-normal opacity-60">Omschrijving</th>
+                  <th className="py-3 font-normal opacity-60">Oppervlakte</th>
+                  <th className="py-3 font-normal opacity-60 text-right">Investering</th>
+                </tr>
+              </thead>
+              <tbody>
+                {Object.entries(selections).filter(([_, data]) => data.selected).map(([key, data]) => {
+                  const opt = INSULATION_OPTIONS[key as InsulationType];
+                  const mat = opt.materials.find(m => m.id === data.materialId) || opt.materials[0];
+                  const m2 = parseInt(data.m2 || '0');
+                  let cost = m2 * mat.pricePerM2;
+                  let usedStartTarief = false;
+                  if (mat.startTarief > 0 && m2 < mat.minM2ForStartTarief && mat.startTarief > cost) {
+                    cost = mat.startTarief;
                     usedStartTarief = true;
                   }
-                }
-                return (
-                  <tr key={extraId} className="border-b border-black/5">
-                    <td className="py-4">
-                      <div className="flex flex-col gap-1">
-                        <span className="font-bold">Meerwerk: {extra.name}</span>
-                        {extra.type === 'per_m2' && usedStartTarief && <span className="font-serif text-[11px] opacity-70 italic">(Starttarief toegepast)</span>}
-                      </div>
-                    </td>
-                    <td className="py-4">{extra.type === 'per_m2' ? `${m2} m²` : '-'}</td>
-                    <td className="py-4 text-right">€ {cost.toLocaleString('nl-NL', { minimumFractionDigits: 2 })}</td>
-                  </tr>
-                );
-              })}
+                  return (
+                    <tr key={key} className="border-b border-black/5">
+                      <td className="py-4">
+                        <div className="flex flex-col gap-1">
+                          <span className="font-bold">{opt.name}</span>
+                          <span className="font-serif text-[11px] opacity-70 italic">{mat.name} {usedStartTarief ? '(Starttarief toegepast)' : ''}</span>
+                        </div>
+                      </td>
+                      <td className="py-4">{m2} m²</td>
+                      <td className="py-4 text-right">€ {cost.toLocaleString('nl-NL', { minimumFractionDigits: 2 })}</td>
+                    </tr>
+                  );
+                })}
+                
+                {selectedExtras.map(extraId => {
+                  const extra = MEERWERK_OPTIONS.find(e => e.id === extraId);
+                  if (!extra) return null;
+                  const m2 = parseInt(extraM2[extraId] || '0');
+                  let cost = extra.price;
+                  let usedStartTarief = false;
+                  if (extra.type === 'per_m2') {
+                    cost = m2 * extra.price;
+                    if (extra.minStartTarief && extra.minM2 && m2 < extra.minM2 && extra.minStartTarief > cost) {
+                      cost = extra.minStartTarief;
+                      usedStartTarief = true;
+                    }
+                  }
+                  return (
+                    <tr key={extraId} className="border-b border-black/5">
+                      <td className="py-4">
+                        <div className="flex flex-col gap-1">
+                          <span className="font-bold">Meerwerk: {extra.name}</span>
+                          {extra.type === 'per_m2' && usedStartTarief && <span className="font-serif text-[11px] opacity-70 italic">(Starttarief toegepast)</span>}
+                        </div>
+                      </td>
+                      <td className="py-4">{extra.type === 'per_m2' ? `${m2} m²` : '-'}</td>
+                      <td className="py-4 text-right">€ {cost.toLocaleString('nl-NL', { minimumFractionDigits: 2 })}</td>
+                    </tr>
+                  );
+                })}
 
-              {parseFloat(discount || '0') > 0 && (
-                <tr className="border-b border-black/5 text-green-600">
-                  <td className="py-4 font-bold">Overeengekomen Korting</td>
-                  <td className="py-4">-</td>
-                  <td className="py-4 text-right">- € {parseFloat(discount).toLocaleString('nl-NL', { minimumFractionDigits: 2 })}</td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+                {parseFloat(discount || '0') > 0 && (
+                  <tr className="border-b border-black/5 text-green-600">
+                    <td className="py-4 font-bold">Overeengekomen Korting</td>
+                    <td className="py-4">-</td>
+                    <td className="py-4 text-right">- € {parseFloat(discount).toLocaleString('nl-NL', { minimumFractionDigits: 2 })}</td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
 
         <div className="mb-12 flex flex-col md:flex-row gap-8">
@@ -592,13 +594,20 @@ export default function IsoguardApp() {
       </header>
 
       {/* Sticky Mobile Financial Bar */}
-      <div className="lg:hidden fixed bottom-0 left-0 right-0 bg-[#121212] text-white p-4 border-t border-white/10 z-50 flex justify-between items-center shadow-[0_-10px_40px_rgba(0,0,0,0.5)]">
-        <div className="flex flex-col">
+      <div className="lg:hidden fixed bottom-0 left-0 right-0 bg-[#121212] text-white p-4 border-t border-white/10 z-50 flex justify-between items-center shadow-[0_-10px_40px_rgba(0,0,0,0.5)] print:hidden">
+        <div className="flex flex-col gap-1">
           <span className="text-[10px] font-bold uppercase tracking-[0.2em] opacity-50">Netto Investering</span>
-          <span className="text-xl" style={{fontFamily: 'Georgia, serif'}}>€ {totals.netInvestment.toLocaleString('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+          <div className="flex items-baseline gap-2">
+            <span className="text-xl" style={{fontFamily: 'Georgia, serif'}}>€ {totals.netInvestment.toLocaleString('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+            {totals.savingsEuro > 0 && (
+              <span className="text-[10px] text-green-400 font-mono">
+                (-€{Math.round(totals.savingsEuro)}/jr)
+              </span>
+            )}
+          </div>
         </div>
-        <button onClick={() => window.scrollTo({top: document.body.scrollHeight, behavior: 'smooth'})} className="text-[10px] uppercase font-bold tracking-widest px-4 py-2 border border-white/20 hover:bg-white hover:text-black transition-colors">
-          Bekijk Overzicht
+        <button onClick={() => window.scrollTo({top: document.body.scrollHeight, behavior: 'smooth'})} className="text-[10px] uppercase font-bold tracking-widest px-4 py-2 border border-white/20 hover:bg-white hover:text-black transition-colors whitespace-nowrap">
+          Overzicht
         </button>
       </div>
 
@@ -730,7 +739,7 @@ export default function IsoguardApp() {
 
                         <div className="flex flex-col gap-4">
                           <label className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#8C7E6A]">Is er een spouwmuur aanwezig?</label>
-                          <div className="flex gap-4">
+                          <div className="flex flex-col sm:flex-row gap-4">
                             {['ja', 'nee', 'onbekend'].map(opt => (
                               <button key={'spouwAanwezig'+opt} onClick={() => handleAnswer('spouwAanwezig', opt)} className={`flex-1 py-4 border border-black/10 rounded-none transition-colors text-[10px] font-bold uppercase tracking-[0.2em] ${answers.spouwAanwezig === opt ? 'bg-[#121212] text-white' : 'bg-white text-black/50 hover:bg-black/5'}`}>
                                 {opt}
@@ -743,7 +752,7 @@ export default function IsoguardApp() {
                           <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} className="flex flex-col gap-8 overflow-hidden">
                             <div className="flex flex-col gap-4">
                               <label className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#8C7E6A]">Is de spouw 4 cm of breder?</label>
-                              <div className="flex gap-4">
+                              <div className="flex flex-col sm:flex-row gap-4">
                                 <button onClick={() => handleAnswer('spouwBreedte', '>= 4cm')} className={`flex-1 py-4 border border-black/10 rounded-none transition-colors text-[10px] font-bold uppercase tracking-[0.2em] ${answers.spouwBreedte === '>= 4cm' ? 'bg-[#121212] text-white' : 'bg-white text-black/50 hover:bg-black/5'}`}>Ja (≥ 4cm)</button>
                                 <button onClick={() => handleAnswer('spouwBreedte', '< 4cm')} className={`flex-1 py-4 border border-black/10 rounded-none transition-colors text-[10px] font-bold uppercase tracking-[0.2em] ${answers.spouwBreedte === '< 4cm' ? 'bg-[#121212] text-white' : 'bg-white text-black/50 hover:bg-black/5'}`}>Nee (&lt; 4cm)</button>
                               </div>
@@ -751,7 +760,7 @@ export default function IsoguardApp() {
                             
                             <div className="flex flex-col gap-4">
                               <label className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#8C7E6A]">Is er sprake van spouwvervuiling (bijv. cement of UF-schuim)?</label>
-                              <div className="flex gap-4">
+                              <div className="flex flex-col sm:flex-row gap-4">
                                 {['ja', 'nee'].map(opt => (
                                   <button key={'spouwVervuiling'+opt} onClick={() => handleAnswer('spouwVervuiling', opt)} className={`flex-1 py-4 border border-black/10 rounded-none transition-colors text-[10px] font-bold uppercase tracking-[0.2em] ${answers.spouwVervuiling === opt ? 'bg-[#121212] text-white' : 'bg-white text-black/50 hover:bg-black/5'}`}>
                                     {opt}
@@ -786,7 +795,7 @@ export default function IsoguardApp() {
                           <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} className="flex flex-col gap-8 overflow-hidden">
                             <div className="flex flex-col gap-4">
                               <label className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#8C7E6A]">Hoogte vanaf de bodem tot de onderkant vloer?</label>
-                              <div className="flex gap-4">
+                              <div className="flex flex-col sm:flex-row gap-4">
                                 <button onClick={() => handleAnswer('kruipruimteHoogte', '>= 45cm')} className={`flex-1 py-4 px-2 border border-black/10 rounded-none transition-colors text-[10px] font-bold uppercase tracking-[0.2em] ${answers.kruipruimteHoogte === '>= 45cm' ? 'bg-[#121212] text-white' : 'bg-white text-black/50 hover:bg-black/5'}`}>≥ 45cm</button>
                                 <button onClick={() => handleAnswer('kruipruimteHoogte', '30-45cm')} className={`flex-1 py-4 px-2 border border-black/10 rounded-none transition-colors text-[10px] font-bold uppercase tracking-[0.2em] ${answers.kruipruimteHoogte === '30-45cm' ? 'bg-[#121212] text-white' : 'bg-white text-black/50 hover:bg-black/5'}`}>30 - 45cm</button>
                                 <button onClick={() => handleAnswer('kruipruimteHoogte', '< 30cm')} className={`flex-1 py-4 px-2 border border-black/10 rounded-none transition-colors text-[10px] font-bold uppercase tracking-[0.2em] ${answers.kruipruimteHoogte === '< 30cm' ? 'bg-[#121212] text-white' : 'bg-white text-black/50 hover:bg-black/5'}`}>&lt; 30cm</button>
@@ -795,7 +804,7 @@ export default function IsoguardApp() {
 
                             <div className="flex flex-col gap-4">
                               <label className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#8C7E6A]">Materiaal van de begane grond vloer?</label>
-                              <div className="flex gap-4">
+                              <div className="flex flex-col sm:flex-row gap-4">
                                 <button onClick={() => handleAnswer('kruipruimteVloer', 'beton')} className={`flex-1 py-4 px-2 border border-black/10 rounded-none transition-colors text-[10px] font-bold uppercase tracking-[0.2em] ${answers.kruipruimteVloer === 'beton' ? 'bg-[#121212] text-white' : 'bg-white text-black/50 hover:bg-black/5'}`}>Beton</button>
                                 <button onClick={() => handleAnswer('kruipruimteVloer', 'hout')} className={`flex-1 py-4 px-2 border border-black/10 rounded-none transition-colors text-[10px] font-bold uppercase tracking-[0.2em] ${answers.kruipruimteVloer === 'hout' ? 'bg-[#121212] text-white' : 'bg-white text-black/50 hover:bg-black/5'}`}>Hout</button>
                               </div>
@@ -803,7 +812,7 @@ export default function IsoguardApp() {
 
                             <div className="flex flex-col gap-4">
                               <label className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#8C7E6A]">Conditie van de kruipruimte bodem?</label>
-                              <div className="flex gap-4">
+                              <div className="flex flex-col sm:flex-row gap-4">
                                 <button onClick={() => handleAnswer('kruipruimteVocht', 'droog')} className={`flex-1 py-4 px-2 border border-black/10 rounded-none transition-colors text-[10px] font-bold uppercase tracking-[0.2em] ${answers.kruipruimteVocht === 'droog' ? 'bg-[#121212] text-white' : 'bg-white text-black/50 hover:bg-black/5'}`}>Droog (Zand)</button>
                                 <button onClick={() => handleAnswer('kruipruimteVocht', 'vochtig')} className={`flex-1 py-4 px-2 border border-black/10 rounded-none transition-colors text-[10px] font-bold uppercase tracking-[0.2em] ${answers.kruipruimteVocht === 'vochtig' ? 'bg-[#121212] text-white' : 'bg-white text-black/50 hover:bg-black/5'}`}>Vochtig / Plassen water</button>
                               </div>
@@ -1114,7 +1123,7 @@ export default function IsoguardApp() {
           </div>
 
           {/* Right Column: Live Quotation & Dashboard */}
-          <div className="w-full lg:w-5/12">
+          <div className="w-full lg:w-5/12 pb-24 lg:pb-0">
             <div className="sticky top-28 flex flex-col gap-6">
               
               {/* Financial Summary */}
